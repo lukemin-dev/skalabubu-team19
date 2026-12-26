@@ -1,0 +1,27 @@
+name: 판정 시험
+
+# OpenAI를 실제로 부르므로 비용이 든다. 직접 실행할 때만 돌고, 키는 저장소 비밀값 OPENAI_API_KEY 에서 읽는다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r app/requirements.txt
+      - name: 예시 41개 판정
+        shell: bash
+        run: |
+          code=0
+          python tools/eval_judge.py | tee result.txt || code=$?
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
