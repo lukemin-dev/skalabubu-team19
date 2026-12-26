@@ -170,6 +170,7 @@ button:disabled {
   font-size: 12px;
 }
 .field input {
+  width: 100%;
   height: 38px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -223,7 +224,8 @@ button:disabled {
 .tree {
   position: relative;
 }
-.tree + .tree {
+.tree + .tree,
+.tree + .side-link {
   margin-top: 18px;
 }
 .tree-h {
@@ -548,6 +550,7 @@ button.row:active {
   overflow-x: auto;
 }
 .side-link {
+  display: block;
   margin-bottom: 6px;
   color: var(--text);
   font-size: 13px;
@@ -681,6 +684,7 @@ button.row:active {
 .live {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 안쪽 줄이 길어도 화면 폭을 넘지 않는다 */
   grid-template-rows: auto 1fr auto;
   height: 100dvh;
   overflow: hidden;
@@ -1688,4 +1692,131 @@ button.avatar:hover {
 .me-text {
   margin: 0;
   font-size: 16px;
+}
+
+/* ---- 체험 페이지 안내 ---- */
+.trial-note {
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--sub);
+}
+.trial-note b {
+  color: var(--text);
+}
+
+/* ---- 좁은 화면 ---- */
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--top) auto auto;
+  }
+  /* 회의 목록을 먼저 보여 주고, 프로젝트 나무와 달력은 그 아래로 */
+  .main {
+    order: 1;
+    padding: 20px 24px 40px;
+  }
+  .side {
+    order: 2;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+}
+@media (max-width: 640px) {
+  .topbar,
+  .live-top {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+  .main {
+    padding-inline: 16px;
+  }
+  .side {
+    padding-inline: 16px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  /* 회의 화면: 프로젝트 이름은 빼고, 입력 칸은 한 줄을 다 쓴다 */
+  .live-title > span {
+    display: none;
+  }
+  .live-top {
+    flex-wrap: nowrap;
+    padding-block: 12px;
+  }
+  .live-body,
+  .live-foot {
+    width: calc(100% - 32px);
+  }
+  .live-info {
+    padding: 4px 0 12px;
+  }
+  .live-bar {
+    flex-wrap: wrap;
+  }
+  .live-bar > .field {
+    flex: 1 0 100%;
+    order: -1;
+  }
+  .live-bar > .seg {
+    margin-left: auto;
+  }
+  .msg {
+    max-width: 88%;
+  }
+  .ask {
+    padding: 16px;
+  }
+  .ask-say {
+    font-size: 16px;
+  }
+  .two {
+    grid-template-columns: 1fr;
+  }
+  /* 결과 보고서: 할 일은 제목을 한 줄 다 쓰고, 담당과 기한은 그 아래로 */
+  .report {
+    gap: 40px;
+    padding: 28px 16px 80px;
+  }
+  .report-head h1 {
+    font-size: 30px;
+  }
+  .report-h,
+  .report-end {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .bl-row.bl-task {
+    grid-template-columns: 14px auto auto minmax(0, 1fr);
+  }
+  .bl-task .bl-title {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .bl-task .bl-role,
+  .bl-task .bl-owner,
+  .bl-task .bl-due {
+    grid-row: 2;
+  }
+  .bl-task .bl-role {
+    grid-column: 2;
+  }
+  .bl-task .bl-owner {
+    grid-column: 3;
+  }
+  .bl-task .bl-due {
+    grid-column: 4;
+  }
+  .bl-task .bl-key {
+    display: none;
+  }
+  .bl-row.bl-story-row {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+  }
+  .bl-story-row .bl-key {
+    display: none;
+  }
 }

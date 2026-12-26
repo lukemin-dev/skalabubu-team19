@@ -1,7 +1,7 @@
 import { Icon } from '@astryxdesign/core/Icon'
 import { useEffect, useState } from 'react'
 import { go, type Ctx, type Workspace } from '../App'
-import { call, demoAgenda, fromJira, jira, liveAgenda, startRound, type Meeting } from '../data'
+import { call, demoAgenda, fromJira, jira, liveAgenda, startRound, TRIAL, type Meeting } from '../data'
 import { Btn, Field, GAP, Pill, Row, Seg, type Tone } from '../ui'
 
 const STATUS: Record<Meeting['status'], [string, Tone]> = {
@@ -101,10 +101,14 @@ export default function MeetingList({ ctx, startNew }: { ctx: Ctx; startNew?: bo
         <div>
           <h1>회의</h1>
           <p>{project.name}{GAP}회의 {project.meetings.length}건</p>
-          {ctx.mode === 'demo' && <p>예시 데이터로 연습 중이에요.</p>}
+          {ctx.mode === 'demo' && !TRIAL && <p>예시 데이터로 연습 중이에요.</p>}
         </div>
       </header>
 
+      {TRIAL && <p className="trial-note">
+        예정된 회의를 열고 <b>예시 발언</b>을 여러 번 눌러 보세요. 지난 합의와 어긋나는 말이 나오면 카드가 뜹니다.
+        이 페이지의 카드는 미리 적어 둔 예시이고, AI를 부르지 않습니다.
+      </p>}
       {ctx.mode === 'live' && <SavedLedger initial={ctx.saved} />}
       {jiraAllowed && <section className="sec jira-sec" aria-label="Jira 회의">
         <p className="hint">{jiraMsg || 'Jira 확인 중'}</p>

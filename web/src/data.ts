@@ -73,6 +73,9 @@ export type Project = {
   meetings: Meeting[]
 }
 
+// 체험 페이지(npm run build:trial): 서버와 로그인 없이 연습 회의만 보여 준다.
+export const TRIAL = import.meta.env.VITE_TRIAL === '1'
+
 // 데모(mock) 기록은 src/mock 에 있다. 화면은 여기서 함께 가져다 쓴다.
 export { PROJECTS, SCRIPTS } from './mock'
 

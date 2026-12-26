@@ -1,7 +1,7 @@
 import { Theme } from '@astryxdesign/core/theme'
 import { neutralTheme } from '@astryxdesign/theme-neutral/built'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { PROJECTS, type Company, type Meeting, type Mode, type Project, type Provider } from './data'
+import { PROJECTS, TRIAL, type Company, type Meeting, type Mode, type Project, type Provider } from './data'
 import type { Profiles } from './speakerTurns'
 import MiniCalendar from './MiniCalendar'
 import MeetingDone from './pages/MeetingDone'
@@ -73,9 +73,9 @@ function Shell({ ctx, here, children }: { ctx: Ctx; here?: string; children: Rea
           <ThemeButton ctx={ctx} />
           <Btn onClick={() => go('/new')}>+ 새 회의</Btn>
           {/* 내 이름 첫 글자: 누르면 마이페이지 */}
-          <button type="button" className="avatar" aria-label="마이페이지" title="마이페이지" onClick={() => { location.hash = '#/me' }}>
+          {!TRIAL && <button type="button" className="avatar" aria-label="마이페이지" title="마이페이지" onClick={() => { location.hash = '#/me' }}>
             {ctx.member.provider === 'naver' ? 'N' : 'G'}
-          </button>
+          </button>}
         </div>
       </header>
       <aside className="side">
@@ -94,18 +94,19 @@ function Shell({ ctx, here, children }: { ctx: Ctx; here?: string; children: Rea
         </nav>
         <MiniCalendar ctx={ctx} here={here} />
         {ctx.member.is_pm && <a className="side-link" href="#/pricing">요금제 설계와 분석 →</a>}
-        <a className="side-link" href={ctx.mode === 'demo' ? '#/' : '#/practice/A/'}>
+        {TRIAL && <a className="side-link" href="https://github.com/lukemin-dev/skalabubu-team19">GitHub에서 코드 보기</a>}
+        {!TRIAL && <a className="side-link" href={ctx.mode === 'demo' ? '#/' : '#/practice/A/'}>
           {ctx.mode === 'demo' ? '내 장부로 돌아가기' : '예시 회의로 연습하기'}
-        </a>
-        <button type="button" className="side-link" onClick={logout}>로그아웃</button>
-        <button type="button" className="side-foot" aria-current={here === 'plan' ? 'page' : undefined} onClick={() => go('/plan')}>
+        </a>}
+        {!TRIAL && <button type="button" className="side-link" onClick={logout}>로그아웃</button>}
+        {!TRIAL && <button type="button" className="side-foot" aria-current={here === 'plan' ? 'page' : undefined} onClick={() => go('/plan')}>
           <span>
             {project.plan}{GAP}이번 달 <span className="num">{project.usedHours} / {project.limitHours}</span>시간
           </span>
           <div className="meter">
             <i style={{ width: `${Math.min(100, (project.usedHours / project.limitHours) * 100)}%` }} />
           </div>
-        </button>
+        </button>}
       </aside>
       <main className="main">{children}</main>
     </div>
@@ -166,6 +167,20 @@ export default function App() {
   if (error) return <main><p role="alert">장부를 열 수 없어요.</p><button onClick={() => location.reload()}>다시 시도</button></main>
   if (!session) return <main aria-busy="true">장부를 여는 중이에요.</main>
   return <MemberApp {...session} />
+}
+
+const VISITOR: Member = { member_id: 'visitor', provider: 'google', company: null, is_pm: false }
+const NO_LEDGER: Workspace = {
+  revision: 0, policy: { mode: 'off' }, company: 'A', meetings: [], decision: '', decisions: [], meeting_number: 1,
+  agenda: [], history: [], proposals: [], exceptions: [], usage: { seconds_used: 0, seconds_limit: 0, plan: 'free' },
+}
+
+// 체험 페이지에는 내 장부가 없으므로, 연습 주소가 아니면 A사 연습 회의로 연다.
+export function TrialApp() {
+  const hash = useSyncExternalStore(onHash, () => location.hash)
+  const inside = practicePath.test(hash)
+  useEffect(() => { if (!inside) location.replace('#/practice/A/') }, [inside])
+  return inside ? <MemberApp member={VISITOR} workspace={NO_LEDGER} /> : null
 }
 
 function MemberApp({ member, workspace }: { member: Member; workspace: Workspace }) {
@@ -231,9 +246,9 @@ function MemberApp({ member, workspace }: { member: Member; workspace: Workspace
         <MeetingDone key={meetingKey} ctx={ctx} meeting={meeting} />
       ) : page === 'replay' && meeting ? (
         <Replay ctx={ctx} meeting={meeting} />
-      ) : page === 'me' ? (
+      ) : page === 'me' && !TRIAL ? (
         <MyPage ctx={ctx} />
-      ) : page === 'plan' ? (
+      ) : page === 'plan' && !TRIAL ? (
         // 이용권은 사이드바 · 위쪽 띠 없이 혼자 뜨는 화면
         <Plans ctx={ctx} />
       ) : (

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { go, ThemeButton, type Ctx } from '../App'
-import { ACTION_LABEL, askTeammate, call, checkLoop, demoJudge, endsAtIso, KIND_LABEL, liveBudgetHeaders, liveJudge, SCRIPTS, startRound, type Action, type Card, type ChatMsg, type Meeting } from '../data'
+import { ACTION_LABEL, askTeammate, call, checkLoop, demoJudge, endsAtIso, KIND_LABEL, liveBudgetHeaders, liveJudge, SCRIPTS, startRound, TRIAL, type Action, type Card, type ChatMsg, type Meeting } from '../data'
 import { Btn, Field, GAP, Pill, Seg, type Tone } from '../ui'
 import { TurnAudio, canCaptureMeetingAudio, microphoneWav, narrationOffset, speakerNumber, type Profiles } from '../speakerTurns'
 import captureUrl from '../speakerCapture.js?url&no-inline'
@@ -33,7 +33,7 @@ export default function MeetingLive({ ctx, meeting, profilesForMeeting }: { ctx:
   }, [chat])
   const [card, setCard] = useState<Card>()
   const [ai, setAi] = useState(false)
-  const [quiet, setQuiet] = useState(false)
+  const [quiet, setQuiet] = useState(TRIAL) // 체험 페이지에서는 소리를 꺼 두고 시작한다
   const [mic, setMic] = useState(false)
   const [typed, setTyped] = useState('')
   const [error, setError] = useState('')
@@ -466,7 +466,7 @@ export default function MeetingLive({ ctx, meeting, profilesForMeeting }: { ctx:
           <span>{ctx.project.name}</span>
         </div>
         <Pill t={ai ? 'warn' : mic ? 'live' : undefined} dot>
-          {ai ? 'AI가 말하는 중' : mic ? '듣는 중' : '마이크 꺼짐'}{GAP}<Clock />
+          {ai ? 'AI가 말하는 중' : mic ? '듣는 중' : TRIAL ? '체험 중' : '마이크 꺼짐'}{GAP}<Clock />
         </Pill>
         <div className="tools">
           <ThemeButton ctx={ctx} />
@@ -505,7 +505,7 @@ export default function MeetingLive({ ctx, meeting, profilesForMeeting }: { ctx:
 
         {/* 가운데: 대화방. 상자 없이 파동 위에 글자만. 사람 말은 왼쪽에 흐리게, AI 말은 오른쪽에 또렷하게. */}
         <section className="chat" aria-label="회의 대화" aria-live="polite">
-          {chat.length === 0 && <p className="hint">예시 발언을 누르거나, 마이크를 켜거나, 발언을 직접 입력해 보세요.</p>}
+          {chat.length === 0 && <p className="hint">{TRIAL ? '예시 발언을 누를 때마다 회의가 한 마디씩 이어집니다.' : '예시 발언을 누르거나, 마이크를 켜거나, 발언을 직접 입력해 보세요.'}</p>}
           {chat.map((m) => (
             <div key={m.id} className="msg" data-ai={m.ai}>
               <span>
@@ -528,7 +528,7 @@ export default function MeetingLive({ ctx, meeting, profilesForMeeting }: { ctx:
           </div>
         )}
         <footer className="live-bar">
-          <Btn className="btn mic" data-on={mic} icon="microphone" onClick={toggleMic}>{mic ? '마이크 끄기' : '마이크 켜기'}</Btn>
+          {!TRIAL && <Btn className="btn mic" data-on={mic} icon="microphone" onClick={toggleMic}>{mic ? '마이크 끄기' : '마이크 켜기'}</Btn>}
           <Field
             label="발언 직접 입력"
             hideLabel
