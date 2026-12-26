@@ -1,0 +1,11 @@
+httpx==0.28.1
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+psycopg[binary]==3.2.9
+boto3==1.38.23
+websockets==15.0.1
+google-auth[requests]==2.63.1
+
+sherpa-onnx==2.0.3
+numpy==2.2.6
+onnxruntime==1.23.2

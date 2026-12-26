@@ -1,0 +1,22 @@
+:root { color-scheme: light; font: 100%/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; color: #202533; background: #f7f8fc; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { border-bottom: 1px solid #dce2eb; background: #fff; }
+nav, main { width: min(100% - 2rem, 52rem); margin: auto; }
+nav { display: flex; align-items: center; gap: 1.4rem; padding: 1rem 0; }
+nav a:first-child { margin-right: auto; color: #202533; text-decoration: none; }
+a, summary { color: #324a9c; }
+main { padding: 2rem 0 4rem; }
+h1, h2 { line-height: 1.35; letter-spacing: -.04em; }
+h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
+h2, legend { margin: 0 0 1rem; font-size: 1.3rem; font-weight: 700; }
+section, form { padding: clamp(1.2rem, 4vw, 2rem); margin: 1.2rem 0; border: 1px solid #dce2eb; border-radius: 1rem; background: #fff; }
+dt { color: #4f596b; }
+dd { margin: 0 0 1rem; font-weight: 650; }
+summary { cursor: pointer; font-weight: 650; }
+li { margin: .6rem 0; }
+.note { color: #4f596b; font-size: .94rem; }
+fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem; margin: 0 0 1rem; padding: 0; border: 0; }
+label, input, select { display: block; width: 100%; }
+input, select { margin-top: .25rem; padding: .55rem; border: 1px solid #8893a5; border-radius: .35rem; background: white; color: inherit; font: inherit; }
+button, .action { display: inline-block; padding: .65rem 1.15rem; border: 0; border-radius: .4rem; background: #314995; color: white; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }

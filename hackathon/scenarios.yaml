@@ -1,0 +1,113 @@
+# 심사용 HTTP 점검. 쿠키나 OAuth 자격 증명 없이 위에서 아래로 실행한다.
+scenarios:
+  - name: 서비스 정보
+    method: GET
+    path: /
+    headers: { Accept: application/json }
+    expect_status: 200
+    expect_json_keys: [team, message]
+
+  - name: 헬스 체크
+    method: GET
+    path: /healthz
+    expect_status: 200
+    expect_contains: ok
+
+  - name: DB 연결 및 pgvector 조회
+    method: GET
+    path: /db
+    expect_status: 200
+    expect_json_keys: [postgres, pgvector]
+    expect_contains: PostgreSQL
+
+  - name: API 문서
+    method: GET
+    path: /openapi.json
+    expect_status: 200
+    expect_json_keys: [openapi, paths]
+
+  - name: 없는 경로는 404
+    method: GET
+    path: /no-such-page
+    expect_status: 404
+
+  - name: 네이버·구글 로그인과 둘러보기 입구
+    method: GET
+    path: /meeting/
+    expect_status: 200
+    expect_contains: [네이버로 계속하기, Google로 계속하기, 로그인 없이 둘러보기, /meeting/tour]
+
+  - name: 심사위원은 로그인 없이 예시 회의를 다시 본다
+    method: GET
+    path: /meeting/tour
+    expect_status: 200
+    expect_contains: [심사위원 둘러보기, 회의 대화 다시 보기, /meeting/tour/pricing]
+
+  - name: 심사위원은 예시 요금 화면을 열 수 있다
+    method: GET
+    path: /meeting/tour/pricing
+    expect_status: 200
+    expect_contains: 요금
+
+  - name: 두 팀이 각각 월 40시간이면 기본료 합계와 팀당 부족 시간을 표시한다
+    method: GET
+    path: /meeting/tour/pricing?hours=40&teams=2
+    expect_status: 200
+    expect_contains: ['118,000원', '10시간']
+
+  - name: 사용법 안내
+    method: GET
+    path: /meeting/static/manual/manual.js
+    expect_status: 200
+    expect_contains: 사용법
+
+  - name: 비회원은 자기 장부를 열 수 없다
+    method: GET
+    path: /meeting/api/state
+    expect_status: 401
+    expect_contains: 로그인해 주세요
+
+  - name: 등록되지 않은 회사 코드는 거절한다
+    method: POST
+    path: /meeting/api/session
+    headers: { Content-Type: application/json }
+    body: { company: "invalid" }
+    expect_status: 422
+
+  - name: 비회원은 회의 발언을 기록할 수 없다
+    method: POST
+    path: /meeting/api/utterances
+    headers: { Content-Type: application/json }
+    body: { text: "정식 출시에서 구글을 빼죠" }
+    expect_status: 401
+    expect_contains: 로그인해 주세요
+
+  - name: 비회원은 안건을 추천받을 수 없다
+    method: POST
+    path: /meeting/api/agenda
+    headers: { Content-Type: application/json }
+    body: { topic: "로그인 방식" }
+    expect_status: 401
+    expect_contains: 로그인해 주세요
+
+  - name: 비회원은 실제 PM 요금 정책을 조회할 수 없다
+    method: GET
+    path: /meeting/api/admin/policies
+    expect_status: 401
+    expect_contains: 로그인해 주세요
+
+  - name: 실제 PM 요금 분석 API는 보호된다
+    method: POST
+    path: /meeting/api/pricing/simulate
+    headers: { Content-Type: application/json }
+    body: { teams: 2, price: 59000, limit_hours: 30, demand_hours: 40 }
+    expect_status: 401
+    expect_contains: 로그인해 주세요
+
+  - name: 실제 회원용 요금 추천 API는 보호된다
+    method: POST
+    path: /meeting/api/pricing/recommend
+    headers: { Content-Type: application/json }
+    body: { hours: 12, ledgers: 2, voice: true }
+    expect_status: 401
+    expect_contains: 로그인해 주세요
